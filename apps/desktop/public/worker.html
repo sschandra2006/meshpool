@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MeshPool Universal Browser / Phone Worker</title>
+    <style>
+      body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #0b0f17; color: #e6edf7; padding: 18px; }
+      .card { max-width: 520px; margin: 0 auto 14px; background: #121826; border: 1px solid #243047; border-radius: 12px; padding: 16px; }
+      h1 { margin: 0 0 6px; font-size: 20px; }
+      p { margin: 6px 0; color: #8ea0b8; font-size: 13px; line-height: 1.45; }
+      label { display: block; font-size: 12px; color: #8ea0b8; margin: 10px 0 4px; }
+      input { width: 100%; box-sizing: border-box; padding: 9px 10px; border-radius: 8px; border: 1px solid #243047; background: #090e18; color: #e6edf7; }
+      button { width: 100%; margin-top: 12px; padding: 11px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; background: #0ea5e9; color: #04111c; }
+      button.stop { background: #ef4444; color: #fff; }
+      .pill { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; background: #182132; border: 1px solid #243047; margin-right: 6px; margin-top: 6px; }
+      pre { background: #090e18; border: 1px solid #243047; border-radius: 8px; padding: 10px; font-size: 12px; max-height: 200px; overflow-y: auto; white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>MeshPool Browser &amp; Phone Worker</h1>
+      <p>Zero-install compute node for any phone, tablet, Chromebook, or laptop browser. Battery-aware and instant stop. Runs only safe sandboxed math/tokenization tasks — zero shell access.</p>
+      <div id="caps"></div>
+      <label>Coordinator URL</label>
+      <input id="coord" value="http://127.0.0.1:9000" />
+      <label>Pool ID</label>
+      <input id="pool" value="local-pool" />
+      <label>Device Name</label>
+      <input id="name" placeholder="My Phone / Tablet / Tab" />
+      <label>Zone ID</label>
+      <input id="zone" value="mobile" />
+      <button id="toggle">Join &amp; Start Helping</button>
+    </div>
+    <div class="card">
+      <strong>Status:</strong> <span id="status">Idle</span> • <strong>Tasks Completed:</strong> <span id="done">0</span>
+      <pre id="log">Ready.</pre>
+    </div>
+    <script>
+      const ua = navigator.userAgent || '';
+      const deviceKind = /iPhone|Android.*Mobile/i.test(ua) ? 'phone' : /iPad|Android|Tablet/i.test(ua) ? 'tablet' : 'browser';
+      const cores = navigator.hardwareConcurrency || 2;
+      const ramMb = Math.round((navigator.deviceMemory || 4) * 1024);
+      let hasWebGpu = Boolean(navigator.gpu);
+      let batteryInfo = { charging: true, level: 1.0 };
+      let running = false;
+      let nodeId = null;
+      let doneCount = 0;
+
+      document.getElementById('name').value = `${deviceKind.toUpperCase()}-${cores}c`;
+      const qp = new URLSearchParams(window.location.search);
+      if (qp.get('coord')) document.getElementById('coord').value = qp.get('coord');
+      if (qp.get('pool')) document.getElementById('pool').value = qp.get('pool');
+      if (qp.get('zone')) document.getElementById('zone').value = qp.get('zone');
+      const logEl = document.getElementById('log');
+      const statusEl = document.getElementById('status');
+      const doneEl = document.getElementById('done');
+      const capsEl = document.getElementById('caps');
+
+      function log(msg) {
+        logEl.textContent = `[${new Date().toLocaleTimeString()}] ${msg}\n` + logEl.textContent.slice(0, 4000);
+      }
+      function renderCaps() {
+        capsEl.innerHTML = `
+          <span class="pill">Device: ${deviceKind}</span>
+          <span class="pill">Cores: ${cores}</span>
+          <span class="pill">RAM est: ${Math.round(ramMb / 1024)} GB</span>
+          <span class="pill">WebGPU: ${hasWebGpu ? 'Yes' : 'CPU mode'}</span>
+          <span class="pill">Battery: ${Math.round(batteryInfo.level * 100)}% ${batteryInfo.charging ? '(AC)' : ''}</span>
+        `;
+      }
+      renderCaps();
+      if (navigator.getBattery) {
+        navigator.getBattery().then((b) => {
+          const upd = () => { batteryInfo = { charging: b.charging, level: b.level }; renderCaps(); };
+          upd(); b.addEventListener('chargingchange', upd); b.addEventListener('levelchange', upd);
+        });
+      }
+
+      async function safeComputeTask(payload) {
+        const t0 = performance.now();
+        if (payload && payload.op === 'dot_product' && Array.isArray(payload.a) && Array.isArray(payload.b)) {
+          let sum = 0;
+          for (let i = 0; i < Math.min(payload.a.length, payload.b.length); i++) sum += Number(payload.a[i]) * Number(payload.b[i]);
+          const data = new TextEncoder().encode(sum.toFixed(8));
+          const digest = await crypto.subtle.digest('SHA-256', data);
+          const hex = Array.from(new Uint8Array(digest)).map((x) => x.toString(16).padStart(2, '0')).join('');
+          return { hash: hex, durationMs: Math.round(performance.now() - t0) };
+        }
+        const text = String((payload && payload.text) || 'meshpool-browser-task').toLowerCase().trim().replace(/\s+/g, ' ');
+        const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+        const hex = Array.from(new Uint8Array(digest)).map((x) => x.toString(16).padStart(2, '0')).join('');
+        return { hash: hex, durationMs: Math.round(performance.now() - t0) };
+      }
+
+      async function workerLoop() {
+        const base = document.getElementById('coord').value.replace(/\/+$/, '');
+        const pool = document.getElementById('pool').value.trim();
+        while (running) {
+          if (!batteryInfo.charging && batteryInfo.level < 0.25) {
+            statusEl.textContent = 'Paused (Battery < 25%)';
+            log('Guardrail paused worker: unplugged & battery below 25%');
+            await new Promise((r) => setTimeout(r, 4000));
+            continue;
+          }
+          try {
+            const cRes = await fetch(`${base}/api/tasks/claim`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ pool_id: pool, node_id: nodeId }),
+            });
+            const data = await cRes.json();
+            if (data.task && (data.task.runner === 'wasm' || (data.task.payload && data.task.payload.dry_run))) {
+              statusEl.textContent = `Running ${data.task.runner}`;
+              const out = await safeComputeTask(data.task.payload);
+              await fetch(`${base}/api/tasks/${data.task.task_id}/complete`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  node_id: nodeId,
+                  output_hashes: [out.hash],
+                  metrics: { duration_ms: out.durationMs, peak_ram_mb: 32, avg_gpu_pct: 0, bytes_up: 128, bytes_down: 128 },
+                }),
+              });
+              doneCount += 1;
+              doneEl.textContent = String(doneCount);
+              log(`Completed task ${data.task.task_id.slice(0, 8)} in ${out.durationMs}ms`);
+            } else {
+              statusEl.textContent = 'Connected (Idle)';
+            }
+          } catch (err) {
+            statusEl.textContent = 'Reconnecting...';
+            log(`Network error: ${err.message}`);
+          }
+          await new Promise((r) => setTimeout(r, 2500));
+        }
+        statusEl.textContent = 'Stopped';
+      }
+
+      document.getElementById('toggle').addEventListener('click', async () => {
+        const btn = document.getElementById('toggle');
+        if (running) {
+          running = false;
+          btn.textContent = 'Join & Start Helping';
+          btn.classList.remove('stop');
+          log('Worker stopped instantly by owner.');
+          return;
+        }
+        const base = document.getElementById('coord').value.replace(/\/+$/, '');
+        const pool = document.getElementById('pool').value.trim();
+        try {
+          const res = await fetch(`${base}/api/workers/browser/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              pool_id: pool,
+              display_name: document.getElementById('name').value.trim() || `${deviceKind}-worker`,
+              device_kind: deviceKind,
+              zone_id: document.getElementById('zone').value.trim() || 'mobile',
+              cpu_cores: cores,
+              ram_mb: ramMb,
+              has_webgpu: hasWebGpu,
+              on_ac_power: batteryInfo.charging,
+              battery_pct: Math.round(batteryInfo.level * 100),
+            }),
+          });
+          const card = await res.json();
+          nodeId = card.node_id;
+          running = true;
+          btn.textContent = 'Stop Immediately';
+          btn.classList.add('stop');
+          log(`Joined as ${card.device_kind} node ${nodeId.slice(0, 10)}...`);
+          workerLoop();
+        } catch (err) {
+          log(`Failed to register: ${err.message}`);
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,35 @@
+# Rust build output
+/target/
+**/target/
+
+# Node / Vite frontend
+node_modules/
+apps/desktop/node_modules/
+apps/desktop/dist/
+
+# Installer temporary & compiled binary output
+installer/_stage/
+installer/payload.zip
+dist-installer/
+
+# Local runtime state & secrets (NEVER commit!)
+*.db
+*.db-wal
+*.db-shm
+identity.key
+audit.jsonl
+.env
+.env.*
+!.env.example
+
+# Python / training outputs
+__pycache__/
+*.pyc
+lora_out/
+*.gguf
+*.bin
+*.safetensors
+
+# OS junk
+.DS_Store
+Thumbs.db

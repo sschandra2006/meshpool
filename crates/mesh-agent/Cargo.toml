@@ -1,0 +1,28 @@
+[package]
+name = "mesh-agent"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+mesh-core.workspace = true
+mesh-guard.workspace = true
+mesh-net.workspace = true
+mesh-runners.workspace = true
+axum.workspace = true
+base64.workspace = true
+blake3.workspace = true
+tower-http.workspace = true
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+clap.workspace = true
+dirs.workspace = true
+reqwest.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+anyhow.workspace = true
+uuid.workspace = true
+hex.workspace = true
+mesh-blob = { path = "../mesh-blob" }

@@ -1,0 +1,13 @@
+[package]
+name = "meshpool-desktop-tauri"
+version = "0.1.0"
+edition = "2021"
+description = "MeshPool native Tauri 2 system tray & desktop wrapper"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+reqwest = { version = "0.12", default-features = false, features = ["native-tls"] }
+tokio = { version = "1", features = ["rt-multi-thread"] }

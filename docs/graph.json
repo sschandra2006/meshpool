@@ -1,0 +1,525 @@
+{
+  "nodes": [
+    {
+      "id": "mesh-agent",
+      "kind": "rust_crate",
+      "files": [
+        "crates/mesh-agent/src/main.rs"
+      ],
+      "loc": 919,
+      "deps": [
+        "mesh-blob",
+        "mesh-core",
+        "mesh-guard",
+        "mesh-runners"
+      ],
+      "routes": [
+        "/local/kill",
+        "/local/pair-join",
+        "/local/reject",
+        "/local/resume",
+        "/local/role",
+        "/local/snooze",
+        "/local/status",
+        "/local/telemetry-override"
+      ],
+      "symbols": [
+        "fn:data_dir",
+        "fn:hostname_fallback",
+        "fn:load_or_create_identity",
+        "fn:local_pair_join",
+        "fn:local_reject_stop",
+        "fn:local_resume",
+        "fn:local_set_role",
+        "fn:local_snooze",
+        "fn:local_status",
+        "fn:local_telemetry_override",
+        "fn:main",
+        "fn:parse_role",
+        "fn:parse_runner",
+        "fn:read_live_telemetry"
+      ]
+    },
+    {
+      "id": "mesh-blob",
+      "kind": "rust_crate",
+      "files": [
+        "crates/mesh-blob/src/lib.rs"
+      ],
+      "loc": 358,
+      "deps": [
+        "mesh-core"
+      ],
+      "routes": [],
+      "symbols": [
+        "fn:blob_store_roundtrip_and_dedup",
+        "fn:chunk_path",
+        "fn:collect",
+        "fn:dir_size",
+        "fn:evict_lru_to_quota",
+        "fn:get_bytes",
+        "fn:get_chunk",
+        "fn:has_chunk",
+        "fn:lru_eviction_enforces_ssd_quota",
+        "fn:open",
+        "fn:put_bytes",
+        "fn:put_chunk",
+        "fn:quota_bytes",
+        "fn:select_lan_first_holder",
+        "fn:total_bytes_on_disk",
+        "fn:vault_encrypt_and_shard",
+        "fn:vault_reconstruct_and_decrypt",
+        "fn:vault_survives_missing_shards",
+        "type:BlobStore",
+        "type:VaultShards"
+      ]
+    },
+    {
+      "id": "mesh-coordinator",
+      "kind": "rust_crate",
+      "files": [
+        "crates/mesh-coordinator/src/lib.rs",
+        "crates/mesh-coordinator/src/main.rs",
+        "crates/mesh-coordinator/tests/integration_200_nodes.rs"
+      ],
+      "loc": 2435,
+      "deps": [
+        "mesh-core",
+        "mesh-net",
+        "mesh-scheduler"
+      ],
+      "routes": [
+        "/api/blobs/:hash",
+        "/api/cache/prefix",
+        "/api/cache/prefix/:hash",
+        "/api/heartbeat",
+        "/api/jobs",
+        "/api/jobs/:job_id",
+        "/api/jobs/:job_id/cancel",
+        "/api/join",
+        "/api/join/:request_id",
+        "/api/manifests",
+        "/api/manifests/:root_blake3",
+        "/api/pools",
+        "/api/pools/:pool_id",
+        "/api/pools/:pool_id/audit",
+        "/api/pools/:pool_id/audit/export",
+        "/api/pools/:pool_id/hedge-stragglers",
+        "/api/pools/:pool_id/invites",
+        "/api/pools/:pool_id/jobs",
+        "/api/pools/:pool_id/layer-plan",
+        "/api/pools/:pool_id/manifests",
+        "/api/pools/:pool_id/model-recommendation",
+        "/api/pools/:pool_id/nodes",
+        "/api/pools/:pool_id/nodes/:node_id/revoke",
+        "/api/pools/:pool_id/pause",
+        "/api/pools/:pool_id/requests",
+        "/api/pools/:pool_id/requests/:request_id/approve",
+        "/api/pools/:pool_id/requests/:request_id/reject",
+        "/api/pools/:pool_id/requests/bulk-approve",
+        "/api/pools/:pool_id/stragglers",
+        "/api/pools/:pool_id/telemetry-summary",
+        "/api/pools/:pool_id/vault/objects",
+        "/api/sccache/:key",
+        "/api/tasks/:task_id/checkpoint",
+        "/api/tasks/:task_id/complete",
+        "/api/tasks/:task_id/fail",
+        "/api/tasks/:task_id/heartbeat",
+        "/api/tasks/claim",
+        "/api/training/rounds",
+        "/api/training/rounds/:round_id",
+        "/api/training/rounds/:round_id/pseudo-gradient",
+        "/api/vault/objects",
+        "/api/workers/browser/register",
+        "/health",
+        "/ws/events",
+        "/ws/relay"
+      ],
+      "symbols": [
+        "fn:api_err",
+        "fn:approve_join",
+        "fn:approve_single_join",
+        "fn:build_job_status",
+        "fn:build_router",
+        "fn:bulk_approve_join",
+        "fn:cancel_job",
+        "fn:claim_task",
+        "fn:complete_task",
+        "fn:compute_stragglers",
+        "fn:create_invite",
+        "fn:create_pool",
+        "fn:create_training_round",
+        "fn:dynamic_pairing_reject_and_battery_pause_resume_completes_task",
+        "fn:e2ee_wss_relay_blobs_sccache_prefix_and_diloco_work_end_to_end",
+        "fn:export_audit",
+        "fn:fail_task",
+        "fn:fetch_audit",
+        "fn:fetch_pool_nodes",
+        "fn:get_blob",
+        "fn:get_job",
+        "fn:get_join_status",
+        "fn:get_manifest",
+        "fn:get_pool",
+        "fn:get_prefix_cache",
+        "fn:get_sccache",
+        "fn:get_training_round",
+        "fn:handle_relay_socket",
+        "fn:health",
+        "fn:heartbeat"
+      ]
+    },
+    {
+      "id": "mesh-core",
+      "kind": "rust_crate",
+      "files": [
+        "crates/mesh-core/src/api.rs",
+        "crates/mesh-core/src/crypto.rs",
+        "crates/mesh-core/src/lib.rs",
+        "crates/mesh-core/src/models.rs",
+        "crates/mesh-core/src/types.rs",
+        "crates/mesh-core/tests/core_tests.rs"
+      ],
+      "loc": 1258,
+      "deps": [],
+      "routes": [],
+      "symbols": [
+        "fn:as_str",
+        "fn:as_u8",
+        "fn:capability_token_sign_verify_and_reject_tamper",
+        "fn:classify_tier",
+        "fn:compute",
+        "fn:decode",
+        "fn:default",
+        "fn:encode",
+        "fn:estimated_active_watts",
+        "fn:from_secret_hex",
+        "fn:frontier_model_catalog",
+        "fn:generate",
+        "fn:generate_invite_code",
+        "fn:hash_public_ip",
+        "fn:is_safe_default",
+        "fn:issue",
+        "fn:lab_admin_default",
+        "fn:label",
+        "fn:make_node",
+        "fn:model_ladder_scales_from_three_laptops_to_lab_lan",
+        "fn:node_id",
+        "fn:recommend_frontier_model",
+        "fn:secret_hex",
+        "fn:sign_bytes",
+        "fn:tier",
+        "fn:toploc_activation_proof_verifies_and_rejects_tamper",
+        "fn:usable_llm_memory_mb",
+        "fn:verify_against",
+        "fn:verify_bytes",
+        "fn:verify_for"
+      ]
+    },
+    {
+      "id": "mesh-guard",
+      "kind": "rust_crate",
+      "files": [
+        "crates/mesh-guard/src/lib.rs"
+      ],
+      "loc": 529,
+      "deps": [
+        "mesh-core"
+      ],
+      "routes": [],
+      "symbols": [
+        "fn:GetLastInputInfo",
+        "fn:GetSystemPowerStatus",
+        "fn:GetTickCount",
+        "fn:allow",
+        "fn:command_exists",
+        "fn:default",
+        "fn:deny",
+        "fn:detect_gpu",
+        "fn:docker_blocked_without_opt_in",
+        "fn:evaluate",
+        "fn:evaluate_at",
+        "fn:find_windows_blender",
+        "fn:guardrails",
+        "fn:is_within_schedule_window",
+        "fn:kill_switch_cancels_and_blocks",
+        "fn:new",
+        "fn:open",
+        "fn:overnight_schedule_window_works",
+        "fn:probe_gpu_metrics",
+        "fn:probe_idle_secs",
+        "fn:probe_power_status",
+        "fn:profile_hardware",
+        "fn:recent",
+        "fn:record",
+        "fn:resume",
+        "fn:task_cancellation_token",
+        "fn:trigger_kill_switch",
+        "fn:update_guardrails",
+        "type:AuditLog",
+        "type:GuardDecision"
+      ]
+    },
+    {
+      "id": "mesh-net",
+      "kind": "rust_crate",
+      "files": [
+        "crates/mesh-net/src/lib.rs"
+      ],
+      "loc": 317,
+      "deps": [
+        "mesh-core"
+      ],
+      "routes": [],
+      "symbols": [
+        "fn:assert_loopback_bind",
+        "fn:derive_session_key",
+        "fn:e2ee_envelope_roundtrip_and_relay_opacity",
+        "fn:generate_ephemeral_pair",
+        "fn:label",
+        "fn:open_envelope",
+        "fn:open_stream_frame",
+        "fn:raw_rpc_bind_invariant_enforced",
+        "fn:recv_verified_udp_beacon",
+        "fn:seal_envelope",
+        "fn:seal_stream_frame",
+        "fn:select_transport_path",
+        "fn:send_udp_beacon",
+        "fn:sign",
+        "fn:sign_ephemeral_key",
+        "fn:signed_lan_beacon_and_e2ee_stream_frame_work",
+        "fn:udp_signed_lan_beacon_roundtrip",
+        "fn:verify",
+        "type:LanBeaconPayload",
+        "type:RelayEnvelope",
+        "type:SignedLanBeacon",
+        "type:TransportPath"
+      ]
+    },
+    {
+      "id": "mesh-runners",
+      "kind": "rust_crate",
+      "files": [
+        "crates/mesh-runners/src/lib.rs"
+      ],
+      "loc": 899,
+      "deps": [
+        "mesh-core",
+        "mesh-guard",
+        "mesh-net"
+      ],
+      "routes": [
+        "/v1/chat/completions",
+        "/v1/models"
+      ],
+      "symbols": [
+        "fn:build_blender_args",
+        "fn:build_ffmpeg_args",
+        "fn:build_llama_rpc_args",
+        "fn:build_llama_server_cmd",
+        "fn:build_rootless_docker_args",
+        "fn:chat_completions",
+        "fn:command_exists_quick",
+        "fn:dispatch_task",
+        "fn:execute",
+        "fn:ffmpeg_and_blender_args_are_typed_and_safe",
+        "fn:kill_switch_preempts_real_subprocess_under_1s",
+        "fn:kind",
+        "fn:list_models",
+        "fn:llama_rpc_refuses_public_bind",
+        "fn:llama_supervisor_builds_loopback_rpc_cmd_and_rejects_public_rpc",
+        "fn:openai_proxy_forwards_loopback_and_blocks_insecure_remote",
+        "fn:openai_proxy_streams_live_sse_from_loopback_upstream",
+        "fn:openai_v1_router",
+        "fn:real_ffmpeg_segment_transcode_if_installed",
+        "fn:rootless_docker_runner_hardens_args_and_respects_opt_in",
+        "fn:run_command_cancellable",
+        "fn:simulate_run",
+        "fn:wasm_safe_sandbox_executes_deterministic_ops",
+        "type:BlenderRunner",
+        "type:ChatCompletionRequest",
+        "type:ChatMessage",
+        "type:DockerRunner",
+        "type:FfmpegRunner",
+        "type:MeshRunner",
+        "type:OpenAiProxyState"
+      ]
+    },
+    {
+      "id": "mesh-scheduler",
+      "kind": "rust_crate",
+      "files": [
+        "crates/mesh-scheduler/src/lib.rs"
+      ],
+      "loc": 357,
+      "deps": [
+        "mesh-core"
+      ],
+      "routes": [],
+      "symbols": [
+        "fn:blender_job_splits_into_frame_chunks",
+        "fn:diloco_outer_momentum_converges_on_heterogeneous_quadratic",
+        "fn:diloco_outer_step",
+        "fn:is_lease_expired",
+        "fn:is_straggler",
+        "fn:new_queued_task",
+        "fn:node",
+        "fn:plan_llm_layers",
+        "fn:split_job_into_tasks",
+        "fn:zone_aware_layer_split_stays_in_lan_when_sufficient",
+        "type:LayerAssignment",
+        "type:LayerSplitPlan"
+      ]
+    },
+    {
+      "id": "apps/desktop",
+      "kind": "web_app",
+      "files": [
+        "apps/desktop/public/worker.html",
+        "apps/desktop/src/App.tsx",
+        "apps/desktop/src/main.tsx"
+      ],
+      "loc": 1387,
+      "deps": [
+        "mesh-coordinator",
+        "mesh-agent"
+      ],
+      "routes": [],
+      "symbols": [
+        "fn:approveRequest",
+        "fn:becomeOwnerAndGenerateCode",
+        "fn:bulkApprove",
+        "fn:createInvite",
+        "fn:createTrainingRound",
+        "fn:log",
+        "fn:refresh",
+        "fn:rejectRequest",
+        "fn:renderCaps",
+        "fn:revokeNode",
+        "fn:safeComputeTask",
+        "fn:sendChat",
+        "fn:sendJoinByCode",
+        "fn:setGlobalPoolPause",
+        "fn:simulatePower",
+        "fn:stopHelpingReject",
+        "fn:submitJob",
+        "fn:switchRole",
+        "fn:toggleSnooze",
+        "fn:triggerHedgeCheck"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "mesh-agent",
+      "to": "mesh-blob",
+      "type": "EXTRACTED_DEP"
+    },
+    {
+      "from": "mesh-agent",
+      "to": "mesh-core",
+      "type": "EXTRACTED_DEP"
+    },
+    {
+      "from": "mesh-agent",
+      "to": "mesh-guard",
+      "type": "EXTRACTED_DEP"
+    },
+    {
+      "from": "mesh-agent",
+      "to": "mesh-runners",
+      "type": "EXTRACTED_DEP"
+    },
+    {
+      "from": "mesh-blob",
+      "to": "mesh-core",
+      "type": "EXTRACTED_DEP"
+    },
+    {
+      "from": "mesh-coordinator",
+      "to": "mesh-core",
+      "type": "EXTRACTED_DEP"
+    },
+    {
+      "from": "mesh-coordinator",
+      "to": "mesh-net",
+      "type": "EXTRACTED_DEP"
+    },
+    {
+      "from": "mesh-coordinator",
+      "to": "mesh-scheduler",
+      "type": "EXTRACTED_DEP"
+    },
+    {
+      "from": "mesh-guard",
+      "to": "mesh-core",
+      "type": "EXTRACTED_DEP"
+    },
+    {
+      "from": "mesh-net",
+      "to": "mesh-core",
+      "type": "EXTRACTED_DEP"
+    },
+    {
+      "from": "mesh-runners",
+      "to": "mesh-core",
+      "type": "EXTRACTED_DEP"
+    },
+    {
+      "from": "mesh-runners",
+      "to": "mesh-guard",
+      "type": "EXTRACTED_DEP"
+    },
+    {
+      "from": "mesh-runners",
+      "to": "mesh-net",
+      "type": "EXTRACTED_DEP"
+    },
+    {
+      "from": "mesh-scheduler",
+      "to": "mesh-core",
+      "type": "EXTRACTED_DEP"
+    },
+    {
+      "from": "apps/desktop",
+      "to": "mesh-coordinator",
+      "type": "EXTRACTED_DEP"
+    },
+    {
+      "from": "apps/desktop",
+      "to": "mesh-agent",
+      "type": "EXTRACTED_DEP"
+    }
+  ],
+  "scripts": [
+    {
+      "id": "scripts/build_graph_index.py",
+      "kind": "python_script",
+      "loc": 147
+    },
+    {
+      "id": "scripts/mesh-mcp/server.py",
+      "kind": "python_script",
+      "loc": 208
+    },
+    {
+      "id": "scripts/phase0-bench/bench_llama_rpc.py",
+      "kind": "python_script",
+      "loc": 175
+    },
+    {
+      "id": "scripts/phase0-bench/bench_network.py",
+      "kind": "python_script",
+      "loc": 257
+    },
+    {
+      "id": "scripts/train-nexus-lora/train_qlora_diloco.py",
+      "kind": "python_script",
+      "loc": 171
+    },
+    {
+      "id": "scripts/verify_proofs_hypothesis.py",
+      "kind": "python_script",
+      "loc": 283
+    }
+  ]
+}

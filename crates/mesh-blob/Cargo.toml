@@ -1,0 +1,15 @@
+[package]
+name = "mesh-blob"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+mesh-core.workspace = true
+blake3.workspace = true
+aes-gcm.workspace = true
+reed-solomon-erasure.workspace = true
+rand.workspace = true
+hex.workspace = true
+serde.workspace = true
+serde_json.workspace = true

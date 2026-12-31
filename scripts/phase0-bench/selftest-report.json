@@ -1,0 +1,27 @@
+{
+  "timestamp": "2026-12-31T18:40:52.193141+00:00",
+  "zone": "local",
+  "host": "MSI",
+  "os": "Windows 11",
+  "cpu_count": 16,
+  "pings": 20,
+  "transfer_mb": 4,
+  "results": [
+    {
+      "peer": "127.0.0.1:49150",
+      "reachable": true,
+      "connect_ms": 42.029,
+      "rtt_ms": {
+        "min": 0.07,
+        "avg": 0.435,
+        "p50": 0.273,
+        "p95": 0.879,
+        "max": 2.677
+      },
+      "loss_pct": 0.0,
+      "upload_mbps": 18084.74,
+      "download_mbps": 13902.23,
+      "error": null
+    }
+  ]
+}
